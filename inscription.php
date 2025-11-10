@@ -17,11 +17,13 @@ if (isset($_POST['inscription'])) {
         } else {
             $date = date('Y-m-d');
 
+            $pwdHash = password_hash($pwd, PASSWORD_DEFAULT);
+
             $insert = $pdo->prepare("
                 INSERT INTO utilisateur (login, password, date_creation, role)
                 VALUES (?, ?, ?, ?)
             ");
-            $insert->execute([$login, $pwd, $date, 'client']);
+            $insert->execute([$login, $pwdHash, $date, 'client']);
 
             header("Location: connexion.php");
             exit;
@@ -31,7 +33,6 @@ if (isset($_POST['inscription'])) {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>

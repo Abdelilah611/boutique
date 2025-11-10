@@ -12,14 +12,22 @@ if (isset($_POST['ajouter'])) {
     $pwd   = $_POST['password'];
 
     if (!empty($login) && !empty($pwd)) {
-        $check = $pdo->prepare("SELECT id FROM utilisateur WHERE login=?");
+        $check = $pdo->prepare("SELECT id FROM utilisateur WHERE login = ?");
         $check->execute([$login]);
+
         if ($check->rowCount() > 0) {
             $message = "Ce login existe déjà.";
         } else {
             $date = date('Y-m-d');
-            $insert = $pdo->prepare("INSERT INTO utilisateur (login, password, date_creation, role) VALUES (?, ?, ?, 'employe')");
-            $insert->execute([$login, $pwd, $date]);
+
+            $pwdHash = password_hash($pwd, PASSWORD_DEFAULT);
+
+            $insert = $pdo->prepare("
+                INSERT INTO utilisateur (login, password, date_creation, role)
+                VALUES (?, ?, ?, 'employe')
+            ");
+            $insert->execute([$login, $pwdHash, $date]);
+
             $message = "Employé ajouté avec succès.";
         }
     } else {
@@ -43,10 +51,10 @@ if (isset($_POST['ajouter'])) {
     <?php } ?>
     <form method="post">
         <label class="form-label">Login</label>
-        <input type="text" name="login" class="form-control">
+        <input type="text" name="login" class="form-control" required>
 
         <label class="form-label">Mot de passe</label>
-        <input type="password" name="password" class="form-control">
+        <input type="password" name="password" class="form-control" required>
 
         <input type="submit" name="ajouter" value="Ajouter l'employé" class="btn btn-primary my-2">
     </form>

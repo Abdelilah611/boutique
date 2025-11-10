@@ -28,12 +28,9 @@ include 'include/nav.php'?>
             $filename = uniqid() . $image;
             move_uploaded_file($_FILES['image']['tmp_name'], 'upload/produit/' . $filename);
         }
-        
-
           if (!empty($libelle) && !empty($prix) && !empty($categorie)) {
             $sqlState = $pdo->prepare('INSERT INTO produit VALUES (null,?,?,?,?,?,?,?)');
-            $inserted = $sqlState->execute([$libelle, $prix, $discount, $categorie, $date, $description, $filename]);
-             
+            $inserted = $sqlState->execute([$libelle, $prix, $discount, $categorie, $date, $description, $filename]);   
          header('location: produits.php');
 
         }else{

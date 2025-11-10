@@ -11,7 +11,7 @@ if (isset($_SESSION['utilisateur'])) {
     $role = $_SESSION['utilisateur']['role'] ?? 'client';
 
     if ($role === 'admin') {
-        header('Location: index.php'); // ton dashboard admin
+        header('Location: index.php');
         exit;
     } elseif ($role === 'employe') {
         header('Location: employer_commandes.php');
@@ -27,11 +27,12 @@ if (isset($_POST['connexion'])) {
     $pwd   = $_POST['password'];
 
     if (!empty($login) && !empty($pwd)) {
-        $sqlState = $pdo->prepare('SELECT * FROM utilisateur WHERE login=? AND password=?');
-        $sqlState->execute([$login, $pwd]);
 
-        if ($sqlState->rowCount() >= 1) {
-            $user = $sqlState->fetch(PDO::FETCH_ASSOC);
+        $sqlState = $pdo->prepare('SELECT * FROM utilisateur WHERE login = ?');
+        $sqlState->execute([$login]);
+        $user = $sqlState->fetch(PDO::FETCH_ASSOC);
+
+        if ($user && password_verify($pwd, $user['password'])) {
             $_SESSION['utilisateur'] = $user;
 
             if ($user['role'] === 'admin') {
@@ -42,9 +43,11 @@ if (isset($_POST['connexion'])) {
                 header('Location: front/index.php');
             }
             exit;
+
         } else {
             $message = "login ou password incorrectes.";
         }
+
     } else {
         $message = "login , password sont obligatoires";
     }
@@ -68,10 +71,10 @@ if (isset($_POST['connexion'])) {
 
     <form method="post">
         <label class="form-label">login</label>
-        <input type="text" class="form-control" name="login">
+        <input type="text" class="form-control" name="login" required>
 
         <label class="form-label">password</label>
-        <input type="password" class="form-control" name="password">
+        <input type="password" class="form-control" name="password" required>
 
         <input type="submit" value="Connexion" class="btn btn-primary my-2" name="connexion">
     </form>

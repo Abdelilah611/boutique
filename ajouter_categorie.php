@@ -10,7 +10,9 @@
 <?php include 'include/nav.php'?>
 <div class="container py-2">
     <h4>ajouter categorie</h4>
+
     <?php
+   
         if(isset($_POST['ajouter'])){
             $libelle = $_POST['libelle'];
             $description = $_POST['description'];
@@ -32,6 +34,8 @@
              }
                   
             ?>
+        
+
 <form method="post">
     <label  class="form-label">Libelle</label>
 <input type="text"  class="form-control" name="libelle">
